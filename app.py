@@ -5,6 +5,7 @@ import tensorflow as tf
 import joblib
 import yfinance as yf
 from typing import List
+import pandas as pd
 
 # Inicializar app
 app = FastAPI(title="API Previsão de Ações PETR4", description="Tech Challenge Fase 4")
