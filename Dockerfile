@@ -2,21 +2,28 @@ FROM python:3.9-slim
 
 WORKDIR /app
 
-# Instala dependências do sistema necessárias para compilação e bibliotecas Python
-RUN apt-get update && apt-get install -y --no-install-recommends gcc && \
-    rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libxml2-dev \
+    libxslt-dev \
+    libffi-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copia os scripts para dentro do container
+COPY download_data.py .
 COPY train_model.py .
 COPY app.py .
 
-# Cria o diretório para salvar o modelo
 RUN mkdir -p model
 
+# PIPELINE DE EXECUÇÃO NO BUILD
+RUN python download_data.py
+
 RUN python train_model.py
+
+RUN rm -rf ~/.cache/pip
 
 EXPOSE 8000
 
