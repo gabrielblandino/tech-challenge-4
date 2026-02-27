@@ -5,22 +5,10 @@ import tensorflow as tf
 import joblib
 import sqlite3
 import os
-from typing import List
 import time
+from typing import List
 
 app = FastAPI(title="API Previsão PETR4 (Offline Mode)")
-
-@app.middleware("http")
-async def log_response_time(request: Request, call_next):
-    start_time = time.time()
-    response = await call_next(request)
-    process_time = time.time() - start_time
-    
-    # Adiciona o tempo de processamento no header da resposta
-    response.headers["X-Process-Time"] = str(process_time)
-    
-    print(f"Log de Monitoramento: Rota {request.url.path} processada em {process_time:.4f} segundos")
-    return response
 
 # Globais
 model = None
@@ -31,6 +19,20 @@ TICKER = 'PETR4.SA'
 
 class PredictionInput(BaseModel):
     historical_data: List[float] = None 
+
+@app.middleware("http")
+async def log_response_time(request: Request, call_next):
+    start_time = time.time()
+
+    response = await call_next(request)
+
+    process_time = time.time() - start_time
+
+    response.headers["X-Process-Time"] = str(process_time)
+
+    print(f"MONITORAMENTO: Rota {request.url.path} processada em {process_time:.4f} segundos")
+    
+    return response
 
 @app.on_event("startup")
 def load_artifacts():
